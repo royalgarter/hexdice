@@ -242,7 +242,10 @@ const CampaignManager = {
 					const serverLevel = data.value.currentLevel || 1;
 					const localLevel = this.state.currentLevel || 1;
 					if (serverLevel >= localLevel) {
+						// isCampaignActive is per-session (from the URL); a stored true would turn normal games into campaign ones
+						const isCampaignActive = this.state.isCampaignActive;
 						Object.assign(this.state, data.value);
+						this.state.isCampaignActive = isCampaignActive;
 						localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.state));
 					}
 				}
