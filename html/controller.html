@@ -59,7 +59,7 @@
 
 	<!-- Mid-Battle Story Toast -->
 	<template x-if="isCampaign && storyToast">
-		<div class="fixed bottom-16 right-2 z-20 max-w-xs bg-black/90 border border-yellow-800 p-3 text-sm pointer-events-none">
+		<div class="fixed bottom-16 right-12 z-20 max-w-xs bg-black/90 border border-yellow-800 p-3 text-sm pointer-events-none">
 			<div class="text-yellow-400 font-bold text-xs uppercase tracking-wide mb-1" x-text="storyToast?.speaker || ''"></div>
 			<div class="text-white leading-snug italic" x-text="storyToast?.text || ''"></div>
 		</div>
@@ -67,7 +67,7 @@
 
 	<!-- Quest Log HUD -->
 	<div x-show="isCampaign && campaignData?.story && !phase.startsWith('SETUP') && phase !== 'GAME_OVER'"
-		 class="fixed bottom-2 right-2 z-10 max-w-xs bg-hardwood border p-2 text-xs opacity-80 hover:opacity-100 transition-opacity">
+		 class="floating-bottom fixed right-12 z-10 max-w-xs bg-hardwood border p-2 text-xs opacity-80 hover:opacity-100 transition-opacity">
 		<div class="font-bold uppercase tracking-wide text-xs opacity-60" x-text="campaignData?.story?.region + ' / ' + campaignData?.story?.arc"></div>
 		<div class="font-bold text-sm leading-tight mt-0.5" x-text="campaignData?.story?.quest"></div>
 		<template x-if="campaignData?.story?.isBoss">

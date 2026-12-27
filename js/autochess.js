@@ -17,7 +17,7 @@ const Autochess = {
 	},
 
 	init(GAME) {
-		GAME.showLog = true;
+		GAME.showLog = false;
 		GAME.gameplayVersion = 2;
 		GAME.options = GAME.options || '';
 		if (!GAME.options.includes('a')) GAME.options += 'a';

@@ -147,7 +147,7 @@ function alpineHexDiceTacticGame() { return {
 		games: [],
 		summary: {}
 	},
-	showLog: true,
+	showLog: false,
 	showMinimap: true,
 	showKeyHelp: false,
 	rankedRoom: false, // checkbox: the next room created is rated (Elo)
@@ -156,6 +156,10 @@ function alpineHexDiceTacticGame() { return {
 	mapMaker: { open: false, radius: 5, brush: 'FOREST', terrain: Array(91).fill('PLAIN'), name: '', saved: [], notice: '', painting: false, shareUrl: '' },
 	_undoCur: null,
 	_undoPrev: null,
+	get isLogShown() {
+		return this.showLog
+			&& (this.Autochess?.state?.enabled ? (this.Autochess?.state?.phase != 'PREPARATION') : !this.phase.includes('SETUP_'));
+	},
 	get autochessPlayerIndex() {
 		if (this.online?.status === 'PLAYING') return this.online.playerIndex;
 		return 0;
@@ -1539,7 +1543,7 @@ function alpineHexDiceTacticGame() { return {
 		this.gameId = this.generateGameId();
 		this.syncUrlWithGameId();
 
-		this.showLog = !this.isCampaign && !this.Autochess?.state?.enabled;
+		this.showLog = false;
 
 		this.currentReplay = {
 			metadata: {},
