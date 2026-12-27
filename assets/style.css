@@ -384,15 +384,15 @@ button[aria-pressed="false"][aria-label^="Toggle"] {
 #puzzle-hud .puzzle-lesson { text-wrap: pretty; line-height: 1.4; }
 #puzzle-hud .puzzle-lesson-title, #puzzle-hud .puzzle-label { text-wrap: balance; }
 
-/* Floating controls stick to the viewport bottom, clear of the Android navigation bar / gesture area */
-.floating-bottom {
-	bottom: calc(env(safe-area-inset-bottom, 0px) + 0.25rem);
-}
-.floating-bottom.above-log {
-	bottom: calc(env(safe-area-inset-bottom, 0px) + 7.25rem);
-}
-@media (min-width: 768px) {
-	.floating-bottom.above-log {
-		bottom: calc(env(safe-area-inset-bottom, 0px) + 6.25rem);
-	}
+/* Game Setup block is pinned to the viewport bottom, clear of the Android navigation bar / gesture area */
+.setup-block {
+	position: fixed;
+	bottom: 0;
+	left: 0;
+	right: 0;
+	z-index: 20;
+	width: fit-content;
+	max-width: 100%;
+	margin: 0 auto;
+	padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
 }
