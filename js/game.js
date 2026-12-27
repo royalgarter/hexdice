@@ -2,6 +2,8 @@
 // http://localhost:1166/?autochess=true&auth_user=a
 // http://localhost:1166/?autochess=true&auth_user=b
 
+const UNCIV_TINTS = ['blue', 'red', 'green', 'purple', 'yellow', 'black'];
+
 Array.prototype.random = function () { return this[Math.floor((random() * this.length))]; }
 Array.prototype.cosmic_random = function () { return this[Math.floor((Math.random() * this.length))]; }
 let _seed = Math.floor(Math.random() * 1e9);
@@ -170,6 +172,7 @@ function alpineHexDiceTacticGame() { return {
 	_storyToastTimer: null,
 	preset: null,
 	spriteSets: [],
+	terrainSkin: '',
 	selectedSpriteSet: '', // DEPRECATED: use player.selectedSpriteSet instead
 	debug: {
 		quiet: false,
@@ -477,11 +480,16 @@ function alpineHexDiceTacticGame() { return {
 		return `${type.toLowerCase()}_${this.isCampaign ? 'ro' : 'wc2'}`;
 	},
 
+	terrainSpriteUrl(type) {
+		if (this.terrainSkin === 'unciv') return `/assets/sprites/unciv/terrain/${type.toLowerCase()}.png`;
+		return `${HEXDICE_CDN}/sprites/terrain/${this.terrainByType(type)}.png`;
+	},
+
 	setTerrainType(hex, type) {
 		hex.terrainType = type;
 		hex.terrainClass = TERRAIN_CONFIG[type]?.bg || 'bg-hexplain';
 
-		const isTerrain = (type !== 'PLAIN');
+		const isTerrain = (type !== 'PLAIN') || this.terrainSkin === 'unciv';
 		if (isTerrain) {
 			hex.terrainStyle = [
 				`background-color: unset;`,
@@ -491,7 +499,8 @@ function alpineHexDiceTacticGame() { return {
 						? `url('${HEXDICE_CDN}/sprites/terrain/base_ro_${PLAYER_CONFIG[hex.basePlayerId].color.toLowerCase()}.gif'), `
 						: ``
 					}
-					url('${HEXDICE_CDN}/sprites/terrain/${this.terrainByType(type)}.png');`
+					url('${this.terrainSpriteUrl(type)}');`,
+				...(this.terrainSkin === 'unciv' ? ['image-rendering: pixelated;'] : [])
 			].join(' ');
 		} else {
 			hex.terrainStyle = '';
@@ -1453,6 +1462,7 @@ function alpineHexDiceTacticGame() { return {
 		this.playerCount = parseInt(new URLSearchParams(location.search).get('players')) || 2;
 		this.preset = new URLSearchParams(location.search).get('preset');
 		this.mode = new URLSearchParams(location.search).get('mode') || 'gui';
+		this.terrainSkin = new URLSearchParams(location.search).get('skin') || '';
 		const campaignMapParam = new URLSearchParams(location.search).get('map');
 		const earlyRadius = this.getRadius();
 		this.generateHexGrid(earlyRadius);
@@ -1583,6 +1593,8 @@ function alpineHexDiceTacticGame() { return {
 				}
 			}
 
+			if (this.terrainSkin === 'unciv' && !this.isCampaign) selectedSkin = 'unciv';
+
 			this.players.push({
 				...PLAYER_CONFIG[i],
 				dice: [],
@@ -1620,6 +1632,8 @@ function alpineHexDiceTacticGame() { return {
 		customMap?.terrain.forEach((type, i) => this.setTerrainType(this.hexes[i], type));
 
 		if (this.isCampaign && campaignData?.rmi) {
+			await this.setupTerrain();
+		} else if (!this.isCampaign && !customMap && !this.isPuzzle && this.terrainSkin === 'unciv') {
 			await this.setupTerrain();
 		}
 
@@ -2089,7 +2103,7 @@ function alpineHexDiceTacticGame() { return {
 							: ``
 						}
 						${(terrainStyle && !shouldSuppressBg)
-							? `, url("${HEXDICE_CDN}/sprites/terrain/${this.terrainByType(hex.terrainType)}.png")`
+							? `, url("${this.terrainSpriteUrl(hex.terrainType)}")`
 							: ``
 						};`
 				);
@@ -2238,6 +2252,13 @@ function alpineHexDiceTacticGame() { return {
 			if (empireDir && colorDir) {
 				return `${HEXDICE_CDN}/sprites/empires/emp_${empireDir}_${colorDir}/${value}.gif`;
 			}
+		}
+
+		if (player.selectedSpriteSet === 'unciv') {
+			const tint = player.color?.toLowerCase();
+			return UNCIV_TINTS.includes(tint)
+				? `/assets/sprites/unciv/units/${tint}/${value}.png`
+				: `/assets/sprites/sets/unciv/${value}.png`;
 		}
 
 		if (player.selectedSpriteSet) {
