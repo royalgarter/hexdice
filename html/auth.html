@@ -10,13 +10,11 @@
 	data-auto_prompt="false">
 </div>
 
-<!-- User Profile Header -->
-<div style="display:none;" class="flex items-center space-x-1" x-show="auth.user" x-cloak>
-	<div class="text-right items-center justify-center align-middle">
-		<div class="inline font-bold text-right" x-text="auth?.user?.name?.split(' ')?.[0]"></div>
-		<button class="inline text-right cursor-pointer" @click="logout()">📴</button>
-	</div>
-	<img :src="auth.user?.picture" class="w-8 h-8 rounded-full border" x-show="auth.user?.picture"
+<!-- User Profile Header: same 36px circle size as the corner toolbars, avatar on the outer corner -->
+<div style="display:none;" class="flex items-center gap-1" x-show="auth.user" x-cloak>
+	<span class="auth-name font-bold" x-text="auth?.user?.name?.split(' ')?.[0]"></span>
+	<button type="button" aria-label="Log out" title="Log out" class="cursor-pointer rounded-full w-9 h-9 text-center content-center bg-hardwood hover:opacity-90 shadow hover:shadow-xl p-0 text-base" @click="logout()">📴</button>
+	<img :src="auth.user?.picture" alt="" class="w-9 h-9 rounded-full border shadow" x-show="auth.user?.picture"
 		onerror="this.src = '/assets/images/favicon-32x32.png';"
 	>
 </div>

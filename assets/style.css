@@ -562,6 +562,7 @@ button[aria-pressed="false"][aria-label^="Toggle"] {
 @media (max-width: 640px) and (min-height: 501px) {
 	.hex-grid-container, .hex-grid-campaign-background { margin-block: 2.75rem; }
 	.hex-grid-container .tb-tl { top: -2.75rem; flex-direction: row; }
+	.hex-grid-container .tb-tr { top: -2.75rem; }
 	.hex-grid-container .tb-bl { bottom: -2.75rem; }
 	.hex-grid-container .tb-br { bottom: -2.75rem; flex-direction: row-reverse; }
 }
@@ -570,4 +571,6 @@ button[aria-pressed="false"][aria-label^="Toggle"] {
 	.hex-grid-container .tb-tl { left: -5.5rem; }
 	.hex-grid-container .tb-bl { left: -2.75rem; flex-direction: column-reverse; }
 	.hex-grid-container .tb-br { right: -5.5rem; }
+	.hex-grid-container .tb-tr { right: -5.5rem; }
+	.tb-tr .auth-name { display: none; }
 }

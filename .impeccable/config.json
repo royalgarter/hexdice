@@ -20,6 +20,15 @@
         ],
         "createdAt": "2026-12-28T13:58:00.827Z",
         "reason": "agent: img src is Alpine-bound (:src) in die roster, pre-existing, not empty"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "html/auth.html"
+        ],
+        "createdAt": "2026-12-28T15:17:44.921Z",
+        "reason": "agent: img src is Alpine-bound (:src) with an onerror fallback, not empty"
       }
     ]
   }
