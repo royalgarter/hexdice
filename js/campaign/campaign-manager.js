@@ -761,7 +761,7 @@ const CampaignManager = {
 				const bonusText = game.campaignData?.story?.questObjective?.bonusText || 'Bonus objective complete! +1 Devotion';
 				// Delay 4500ms: victory toast fires at gameOver and lasts 4s; show bonus after it clears
 				setTimeout(() => {
-					game.storyToast = { speaker: 'Bonus Objective', text: '⭐ ' + bonusText };
+					game.storyToast = { kind: 'bonus', speaker: 'Bonus Objective', text: '⭐ ' + bonusText };
 					clearTimeout(game._storyToastTimer);
 					game._storyToastTimer = setTimeout(() => { game.storyToast = null; }, 4000);
 				}, 4500);

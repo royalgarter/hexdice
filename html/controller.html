@@ -1,4 +1,4 @@
-<div id="game-controller" x-show="!Autochess.state.enabled" class="w-full flex flex-col items-center mb-20 md:mb-2">
+<div id="game-controller" :class="{ 'campaign-reserve': isCampaign }" x-show="!Autochess.state.enabled" class="w-full flex flex-col items-center mb-20 md:mb-2">
 
 	<!-- Story Intro Overlay -->
 	<div x-show="showStoryIntro" x-cloak class="fixed top-0 left-0 right-0 bottom-0 z-30 flex items-center justify-center bg-black/80 p-4" @click.away="showStoryIntro = false">
@@ -57,31 +57,37 @@
 		</div>
 	</div>
 
-	<!-- Mid-Battle Story Toast -->
-	<template x-if="isCampaign && storyToast">
-		<div class="fixed bottom-16 right-2 z-20 max-w-xs bg-black/90 border border-yellow-800 p-3 text-sm pointer-events-none">
-			<div class="text-yellow-400 font-bold text-xs uppercase tracking-wide mb-1" x-text="storyToast?.speaker || ''"></div>
-			<div class="text-white leading-snug italic" x-text="storyToast?.text || ''"></div>
-		</div>
-	</template>
-
-	<!-- Quest Log HUD -->
-	<div x-show="isCampaign && campaignData?.story && !phase.startsWith('SETUP') && phase !== 'GAME_OVER'"
-		 class="fixed bottom-2 right-2 z-10 max-w-xs bg-hardwood border p-2 text-xs opacity-80 hover:opacity-100 transition-opacity">
-		<div class="font-bold uppercase tracking-wide text-xs opacity-60" x-text="campaignData?.story?.region + ' / ' + campaignData?.story?.arc"></div>
-		<div class="font-bold text-sm leading-tight mt-0.5" x-text="campaignData?.story?.quest"></div>
-		<template x-if="campaignData?.story?.isBoss">
-			<div class="text-red-400 font-bold text-xs mt-1 animate-pulse">⚠ BOSS: <span x-text="campaignData?.story?.boss?.name"></span></div>
-		</template>
-		<template x-if="!campaignData?.story?.isBoss">
-			<div class="text-xs opacity-40 mt-1 italic"><span x-text="campaignData?.story?.enemyFlavor"></span></div>
-		</template>
-		<template x-if="campaignData?.story?.questObjective?.type && campaignData.story.questObjective.type !== 'win'">
-			<div class="text-xs mt-1"
-				 :class="_questKillTypeAchieved && campaignData.story.questObjective.type === 'kill_type' ? 'text-green-400' : 'text-yellow-300 opacity-70'">
-				◎ <span x-text="campaignData.story.questObjective.bonusText"></span>
+	<!-- Story stack: only gameplay-relevant notes (boss warning, bonus objective, bonus result). One column so the toast and the quest panel never overlap. -->
+	<div class="story-stack fixed bottom-2 right-2 z-10 flex flex-col items-end gap-1 pointer-events-none">
+		<!-- DEPRECATED: narrative-only dialogue toasts (boss_entry, first_blood, half_hp, victory) are no longer shown; only 'bonus' toasts are -->
+		<template x-if="isCampaign && storyToast?.kind === 'bonus'">
+			<div class="max-w-xs bg-black/90 border border-yellow-800 p-3 text-sm">
+				<div class="text-yellow-400 font-bold text-xs mb-1" x-text="storyToast?.speaker || ''"></div>
+				<div class="text-white leading-snug italic" x-text="storyToast?.text || ''"></div>
 			</div>
 		</template>
+
+		<!-- Quest Log HUD: shown only when it carries a boss warning or a bonus objective -->
+		<div x-show="isCampaign && (campaignData?.story?.isBoss || (campaignData?.story?.questObjective?.type && campaignData.story.questObjective.type !== 'win')) && !phase.startsWith('SETUP') && phase !== 'GAME_OVER'"
+			 class="max-w-xs bg-hardwood border p-2 text-xs" style="display: none;">
+			<!-- DEPRECATED: region / arc kicker, narrative only
+			<div class="font-bold uppercase tracking-wide text-xs opacity-60" x-text="campaignData?.story?.region + ' / ' + campaignData?.story?.arc"></div> -->
+			<!-- DEPRECATED: quest sentence, narrative only; it made the panel taller than the space reserved for it on phones
+			<div class="font-bold text-sm leading-tight" x-text="campaignData?.story?.quest"></div> -->
+			<template x-if="campaignData?.story?.isBoss">
+				<div class="status-bad font-bold text-xs animate-pulse">⚠ BOSS: <span x-text="campaignData?.story?.boss?.name"></span></div>
+			</template>
+			<!-- DEPRECATED: enemy flavor text, narrative only
+			<template x-if="!campaignData?.story?.isBoss">
+				<div class="text-xs opacity-40 mt-1 italic"><span x-text="campaignData?.story?.enemyFlavor"></span></div>
+			</template> -->
+			<template x-if="campaignData?.story?.questObjective?.type && campaignData.story.questObjective.type !== 'win'">
+				<div class="text-xs mt-1"
+					 :class="_questKillTypeAchieved && campaignData.story.questObjective.type === 'kill_type' ? 'status-ok font-bold' : ''">
+					◎ <span x-text="campaignData.story.questObjective.bonusText"></span>
+				</div>
+			</template>
+		</div>
 	</div>
 
 	<!-- Game Setup -->

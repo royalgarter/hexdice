@@ -574,3 +574,6 @@ button[aria-pressed="false"][aria-label^="Toggle"] {
 	.hex-grid-container .tb-tr { right: -5.5rem; }
 	.tb-tr .auth-name { display: none; }
 }
+
+/* Campaign battles keep a clear band under the in-flow controller for the fixed story stack (boss/bonus panel, bonus toast). */
+#game-controller.campaign-reserve { margin-bottom: 6rem; }
