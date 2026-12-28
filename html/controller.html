@@ -90,7 +90,7 @@
 		<div x-show="phase === 'SETUP_ROLL'" style="display: none;" class="setup-roll">
 			<div class="setup-tabs" role="tablist" aria-label="Setup pages">
 				<template x-for="(label, i) in ['Play', 'Modes', 'Options']" :key="i">
-					<button role="tab" class="setup-tab" :class="setupPage === i ? 'bg-black text-white' : ''" :aria-selected="setupPage === i" @click="$refs.setupPages.scrollTo({left: i * $refs.setupPages.clientWidth})" x-text="label"></button>
+					<button role="tab" class="setup-tab" :aria-selected="setupPage === i" @click="$refs.setupPages.scrollTo({left: i * $refs.setupPages.clientWidth})" x-text="label"></button>
 				</template>
 			</div>
 			<div class="setup-pages" x-ref="setupPages" @scroll.passive="setupPage = Math.round($el.scrollLeft / $el.clientWidth)">
@@ -182,45 +182,41 @@
 			</div>
 
 		</div>
-		<div x-show="phase === 'SETUP_REROLL'" class="bg-wood" style="display: none;">
-			<p class="mb-2">Player <span x-text="currentPlayerIndex + 1"></span> (<span x-text="players[currentPlayerIndex]?.color"></span>), select up to <span x-text="rules.maxRerolls"></span> dice to reroll:</p>
-			<div class="flex justify-center space-x-2 mb-2">
+		<div x-show="phase === 'SETUP_REROLL'" style="display: none;" class="setup-stage">
+			<p class="setup-prompt">Player <span x-text="currentPlayerIndex + 1"></span> (<span x-text="players[currentPlayerIndex]?.color"></span>), select up to <span x-text="Math.floor(rules.dicePerPlayer / 3)"></span> dice to reroll:</p>
+			<div class="setup-dice" role="group" aria-label="Dice to reroll">
 				<template x-for="(die, index) in players[currentPlayerIndex]?.dice" :key="index">
-					<div x-show="!die.isDeployed" class="p-2 border cursor-pointer"
-						 :class="{'bg-black text-white': diceToReroll.includes(index)}"
-						 @click="toggleRerollSelection(index)">
-						<span x-text="die.value"></span>
-					</div>
+					<button type="button" x-show="!die.isDeployed" class="setup-die cursor-pointer" :aria-pressed="diceToReroll.includes(index)" :aria-label="'Die ' + die.value" @click="toggleRerollSelection(index)" x-text="die.value"></button>
 				</template>
 			</div>
-			<button @click="performReroll()" class="border px-2 py-1 hover:bg-black hover:text-white" :disabled="!canConfirmReroll()">Confirm Reroll (<span x-text="diceToReroll.length"></span>)</button>
-			<button @click="skipReroll()" class="border px-2 py-1 hover:bg-black hover:text-white ml-2">Skip Reroll</button>
-			<button @click="skipReroll();randomStart();" class="border px-2 py-1 hover:bg-black hover:text-white ml-2">Random Deploy</button>
+			<div class="setup-row">
+				<button @click="performReroll()" class="setup-primary cursor-pointer" :disabled="!canConfirmReroll()">Confirm Reroll (<span x-text="diceToReroll.length"></span>)</button>
+				<button @click="skipReroll()" class="cursor-pointer">Skip Reroll</button>
+				<button @click="skipReroll();randomStart();" class="cursor-pointer">Random Deploy</button>
+			</div>
 		</div>
-		 <div x-show="phase === 'SETUP_DEPLOY'" style="display: none;" class="mb-4">
-			<p class="mb-2">Player <span x-text="currentPlayerIndex + 1"></span> (<span x-text="players[currentPlayerIndex]?.color"></span>), deploy your units.</p>
-			<p class="mb-2 text-sm italic" x-show="isCampaign && campaignData && currentPlayerIndex === 0">
-				Level: <span x-text="campaignData?.level"></span>, <span class="hover:bg-gray-500 cursor-pointer select-none" x-text="campaignData?.rmi?.split('.')[0]" @click="showMinimap = !showMinimap"></span>, <span class="hover:bg-gray-500 cursor-pointer select-none" x-show="isCampaign && currentPlayerIndex === 0" @click="showCamp = true" x-text="'⛺ CAMPING ['+(CampaignManager?.state?.devotionPoints||0)+']🔥'"></span>
+		<div x-show="phase === 'SETUP_DEPLOY'" style="display: none;" class="setup-stage">
+			<p class="setup-prompt">Player <span x-text="currentPlayerIndex + 1"></span> (<span x-text="players[currentPlayerIndex]?.color"></span>), deploy your units.</p>
+			<p class="setup-note" x-show="isCampaign && campaignData && currentPlayerIndex === 0">
+				Level: <span x-text="campaignData?.level"></span>, <button type="button" class="setup-link cursor-pointer" x-text="campaignData?.rmi?.split('.')[0]" @click="showMinimap = !showMinimap"></button>, <button type="button" class="setup-link cursor-pointer" @click="showCamp = true" x-text="'⛺ CAMPING ['+(CampaignManager?.state?.devotionPoints||0)+']🔥'"></button>
 			</p>
-			<div class="flex justify-center flex-wrap gap-2 mb-2">
+			<div class="setup-dice" role="group" aria-label="Units to deploy">
 				<template x-for="(die, index) in players[currentPlayerIndex]?.dice" :key="index">
-					<div x-data="{d_value: players[currentPlayerIndex]?.dice[index]?.value}"
-						class="p-1 border text-xs cursor-pointer select-none min-w-16 text-blue-600"
-						:class="
-							[
-								selectedDieToDeploy === index ? 'bg-black text-white font-bold' : '',
-								players[currentPlayerIndex]?.dice[index]?.isDeployed ? 'opacity-50 border-dashed' : '',
-								(players[currentPlayerIndex]?.dice[index]?.fatigueStatus === 'FATIGUED') ? 'border-yellow-500' : '',
-								(players[currentPlayerIndex]?.dice[index]?.fatigueStatus === 'SCARRED') ? 'border-red-500 text-red-700' : '',
-							].join(' ')
-						"
+					<button type="button" class="setup-die setup-unit cursor-pointer"
+						:class="[
+							selectedDieToDeploy === index ? 'bg-black' : '',
+							die.isDeployed ? 'is-deployed' : '',
+							die.fatigueStatus === 'FATIGUED' ? 'is-fatigued' : '',
+							die.fatigueStatus === 'SCARRED' ? 'is-scarred' : '',
+						].join(' ')"
+						:aria-pressed="selectedDieToDeploy === index"
+						:aria-label="'Die ' + die.value + (die.isDeployed ? ', deployed' : '') + (isCampaign && currentPlayerIndex === 0 && die.fatigueStatus ? ', ' + die.fatigueStatus.toLowerCase() : '')"
 						@click="selectDieToDeploy(index)"
 					>
-						<span x-text="'⚀⚁⚂⚃⚄⚅'[d_value-1]" class="text-2xl"></span>
-						<img class="inline h-6 w-6" :src="HEXDICE_CDN + '/sprites/icons/' + d_value + '.png'" :alt="'D['+d_value+']'" :title="d_value" width="16" height="16">
-						<!-- D<span x-text="players[currentPlayerIndex]?.dice[index]?.value"></span> -->
-						<div class="text-xs font-bold" x-show="isCampaign && currentPlayerIndex === 0" x-text="players[0].dice[index]?.fatigueStatus"></div>
-					</div>
+						<span x-text="'⚀⚁⚂⚃⚄⚅'[die.value-1]" class="text-2xl" aria-hidden="true"></span>
+						<img class="h-6 w-6" :src="HEXDICE_CDN + '/sprites/icons/' + die.value + '.png'" alt="" width="24" height="24">
+						<span class="setup-unit-status" x-show="isCampaign && currentPlayerIndex === 0" x-text="die.fatigueStatus"></span>
+					</button>
 				</template>
 			</div>
 			<!-- <div x-show="isCampaign && currentPlayerIndex === 0" class="flex justify-center space-x-2 mt-2">

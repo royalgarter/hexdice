@@ -1908,8 +1908,11 @@ function alpineHexDiceTacticGame() { return {
 		// The fixed island and the in-flow controller both sit in the bottom band, so the taller one counts, not their sum.
 		const islandHeight = (island && getComputedStyle(island).display !== 'none') ? island.offsetHeight : 0;
 		const reserved = parseFloat(wrapStyle.marginTop) + parseFloat(wrapStyle.marginBottom) + Math.max(inFlow, islandHeight);
-		const availW = document.documentElement.clientWidth - 8;
-		const availH = window.innerHeight - reserved - 8;
+		const boardStyle = getComputedStyle(document.querySelector('.hex-grid-container'));
+		const gutterX = parseFloat(boardStyle.marginLeft) + parseFloat(boardStyle.marginRight);
+		const gutterY = parseFloat(boardStyle.marginTop) + parseFloat(boardStyle.marginBottom);
+		const availW = document.documentElement.clientWidth - 8 - gutterX;
+		const availH = window.innerHeight - reserved - 8 - gutterY;
 		const zoom = Math.min(availW / this.hexGrid.gridWidth, availH / this.hexGrid.gridHeight);
 		const ratio = Math.min(this.hexRatioMax || 1, Math.max(0.1, (this.hexRatio || 1) * zoom));
 		if (Math.abs(ratio - (this.hexRatio || 1)) < 0.01) return;
