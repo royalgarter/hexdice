@@ -396,3 +396,86 @@ button[aria-pressed="false"][aria-label^="Toggle"] {
 	margin: 0 auto;
 	padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
 }
+
+/* Setup rows: each row is one decision (start, mode, options); gap carries the rhythm, rows centre and wrap on their own. */
+.setup-block {
+	max-height: calc(100dvh - 1rem);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+.setup-roll {
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.setup-row {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25rem 0.5rem;
+}
+.setup-options { gap: 0.5rem 1.5rem; }
+.setup-field {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 0.25rem;
+}
+.setup-label { font-weight: 700; margin-right: 0.25rem; }
+.setup-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid;
+	padding: 0 0.375rem;
+	min-width: 1.75rem;
+	min-height: 1.75rem;
+}
+.setup-row > :is(button, a, select):not(.hidden) { min-height: 1.75rem; display: inline-flex; align-items: center; }
+.setup-row > :is(button, a):not(.hidden) { border: 1px solid; padding: 0 0.625rem; }
+.setup-row > .setup-primary { font-weight: 700; }
+.setup-row select { max-width: 100%; }
+.setup-field select { width: 7rem; flex: 0 0 auto; min-height: 1.75rem; }
+@media (pointer: coarse) {
+	.setup-row > :is(button, a, select):not(.hidden), .setup-chip, .setup-field select { min-height: 2.5rem; }
+	.setup-chip { min-width: 2.5rem; }
+	.setup-row { row-gap: 0; }
+	.setup-roll { gap: 0.5rem; }
+}
+@media (max-width: 640px) {
+	.setup-block { width: 100%; }
+}
+
+/* Narrow or short screens: the three setup rows become swipeable pages so the island stays one row-set tall and the board keeps its room. */
+.setup-tabs { display: none; }
+.setup-pages { display: contents; }
+@media (max-width: 640px), (max-height: 500px) {
+	.setup-tabs { display: flex; justify-content: center; gap: 0.5rem; }
+	.setup-tab { border: 1px solid; padding: 0 0.75rem; min-height: 1.75rem; cursor: pointer; }
+	.setup-pages {
+		display: flex;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-behavior: smooth;
+		scrollbar-width: none;
+		overscroll-behavior-x: contain;
+	}
+	.setup-pages::-webkit-scrollbar { display: none; }
+	.setup-pages > .setup-row {
+		flex: 0 0 100%;
+		scroll-snap-align: start;
+		align-content: center;
+	}
+}
+@media (max-width: 640px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse) {
+	.setup-tab { min-height: 2.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.setup-pages { scroll-behavior: auto; }
+}
+
+@media (max-height: 500px) {
+	body > .overflow-auto { margin-block: 0.25rem; }
+}

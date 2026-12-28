@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-11-24T13:44:05.446Z",
         "reason": "user confirmed: ignore; fixed-size icon buttons, same pattern as existing toolbar buttons"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "html/controller.html"
+        ],
+        "createdAt": "2026-12-28T13:58:00.827Z",
+        "reason": "agent: img src is Alpine-bound (:src) in die roster, pre-existing, not empty"
       }
     ]
   }

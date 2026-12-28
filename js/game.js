@@ -178,6 +178,7 @@ function alpineHexDiceTacticGame() { return {
 	spriteSets: [],
 	terrainSkin: '',
 	selectedSpriteSet: '', // DEPRECATED: use player.selectedSpriteSet instead
+	setupPage: 0,
 	debug: {
 		quiet: false,
 		coordinate: new URLSearchParams(location.search).get('mode')?.includes('coordinate'),
@@ -191,6 +192,7 @@ function alpineHexDiceTacticGame() { return {
 			const response = await fetch(`/html/${name}.html?v=${document.querySelector('#hexdice_version')?.content}`);
 			el.innerHTML = await response.text();
 			Alpine.initTree(el);
+			requestAnimationFrame(() => this.fitHexGrid());
 			if (name === 'auth') this.renderGoogleButtons();
 		} catch (e) {
 			console.error(`Failed to load component ${name}:`, e);
@@ -1470,6 +1472,11 @@ function alpineHexDiceTacticGame() { return {
 		const campaignMapParam = new URLSearchParams(location.search).get('map');
 		const earlyRadius = this.getRadius();
 		this.generateHexGrid(earlyRadius);
+		let fitTimer;
+		const refit = () => { clearTimeout(fitTimer); fitTimer = setTimeout(() => this.fitHexGrid(), 100); };
+		window.addEventListener('resize', refit);
+		window.addEventListener('orientationchange', refit);
+		this.$watch('phase', () => this.$nextTick(() => this.fitHexGrid()));
 
 		await this.initAuth();
 		await this.CampaignManager.init();
@@ -1829,6 +1836,19 @@ function alpineHexDiceTacticGame() { return {
 			}
 		}
 
+		this.hexRatio = this.hexRatioMax = ratio || 1;
+		this._applyHexLayout(padding, ADJUSTED_WIDTH, ADJUSTED_HEIGHT);
+		if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(() => this.fitHexGrid());
+
+		// console.timeEnd('generateHexGrid' + ratio)
+	},
+	_applyHexLayout(padding, ADJUSTED_WIDTH, ADJUSTED_HEIGHT) {
+		const allX = this.hexes.map(h => h.visualX);
+		const allY = this.hexes.map(h => h.visualY);
+		const minX = Math.min(...allX);
+		const minY = Math.min(...allY);
+		const gridWidth = Math.max(...allX) - minX + ADJUSTED_WIDTH;
+		const gridHeight = Math.max(...allY) - minY + ADJUSTED_HEIGHT;
 		const style = `width: ${gridWidth}px; height: ${gridHeight}px;`;
 
 		this.hexGrid = {allX, allY, minX, minY, gridWidth, gridHeight, style};
@@ -1855,8 +1875,45 @@ function alpineHexDiceTacticGame() { return {
 			}
 			styleTag.textContent = css;
 		}
-
-		// console.timeEnd('generateHexGrid' + ratio)
+	},
+	// Rescales the existing hexes in place (units and terrain survive, unlike generateHexGrid).
+	resizeHexGrid(ratio, padding=1) {
+		const W = Math.floor(HEX_WIDTH * ratio);
+		const H = Math.floor(HEX_HEIGHT * ratio);
+		this.hexes.forEach(hex => {
+			hex.visualX = W * 3/4 * hex.q;
+			hex.visualY = H * (hex.r + hex.q / 2);
+		});
+		this.hexRatio = ratio;
+		this._applyHexLayout(padding, W, H);
+	},
+	// Shrinks the board so it needs no scrolling in the space left by in-flow UI and the setup island.
+	fitHexGrid() {
+		if (typeof document === 'undefined' || !this.hexGrid?.gridWidth) return;
+		const wrap = document.querySelector('.hex-grid-container')?.closest('.overflow-auto');
+		if (!wrap) return;
+		const wrapStyle = getComputedStyle(wrap);
+		let inFlow = 0;
+		for (const el of document.body.children) {
+			if (el === wrap) continue;
+			const position = getComputedStyle(el).position;
+			if (position === 'fixed' || position === 'absolute') continue;
+			inFlow += el.offsetHeight;
+		}
+		const island = document.querySelector('.setup-block');
+		if (island && !this._islandObserver) {
+			this._islandObserver = new ResizeObserver(() => this.fitHexGrid());
+			this._islandObserver.observe(island);
+		}
+		// The fixed island and the in-flow controller both sit in the bottom band, so the taller one counts, not their sum.
+		const islandHeight = (island && getComputedStyle(island).display !== 'none') ? island.offsetHeight : 0;
+		const reserved = parseFloat(wrapStyle.marginTop) + parseFloat(wrapStyle.marginBottom) + Math.max(inFlow, islandHeight);
+		const availW = document.documentElement.clientWidth - 8;
+		const availH = window.innerHeight - reserved - 8;
+		const zoom = Math.min(availW / this.hexGrid.gridWidth, availH / this.hexGrid.gridHeight);
+		const ratio = Math.min(this.hexRatioMax || 1, Math.max(0.1, (this.hexRatio || 1) * zoom));
+		if (Math.abs(ratio - (this.hexRatio || 1)) < 0.01) return;
+		this.resizeHexGrid(ratio);
 	},
 	determineBaseLocations(radius) {
 		let radiusOffset = -(radius - 1);
